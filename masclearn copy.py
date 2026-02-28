@@ -3,22 +3,28 @@ from sklearn.linear_model import LinearRegression
 from sklearn.metrics import mean_absolute_error
 from sklearn.model_selection import train_test_split
 
+import matplotlib.pyplot as plt
+
 # 1. load data + analysis data
-df = pd.read_csv("ml_score.csv")
+df = pd.read_csv("os_worldwide_update_may_2025.csv")
 print(df.head())
 print(df.describe())
 
-# 2. preprocessing (cleansing, etc)
-df = df.drop_duplicates()
-df = df.dropna()
+# 2a. preprocessing (cleansing, etc) 
+df["Windows"] = df["Windows"].clip(1, 100)
+
+# 2b. convert data into readable format the ml can read (gpt assisted)
+df["Date"] = pd.to_datetime(df["Date"]) # convert to readable datetime
+df["time_index"] = (df["Date"] - df["Date"].min()).dt.days # subtract latest date with minimum date in days for time index
+#print(df["Date"])
 
 # 3. feature selection
-X = df[["attendance", "assignment_score", "mid_exam", "study_hours", "sleep_hours"]] # independent variable/criteria/feature
-Y = df[["nilai_final"]] # dependent variable/value to predict/target
+X = df[["time_index"]] # independent variable/criteria/feature
+Y = df[["Windows"]] # dependent variable/value to predict/target
 
 # 5. split data into training data (80%) and testing data (20%)
 # 50 data, 40 for training data (seen by machine), rest 10 of data as the testing data (not seen by machine)
-X_train, X_test, Y_train, Y_test = train_test_split(X, Y, test_size=0.2)
+X_train, X_test, Y_train, Y_test = train_test_split(X, Y, shuffle=False)
 
 # 5. train (supervised learning)
 model = LinearRegression()
@@ -38,4 +44,16 @@ print(f"Mean Absolute Error: {error}")
 # Mean Absolute Error: 1.4538561603594258
 # y = 0.91x + 7.61
 
-# 7. prediction
+print(f"Correlation: {df["Windows"].corr(df["time_index"])}")
+print(f"Training R2: {model.score(X_train, Y_train)}")
+print(f"Testing R2: {model.score(X_test, Y_test)}")
+print(df["time_index"].corr(df["Android"]))
+
+plt.plot(df["time_index"], df["Windows"])
+plt.title("Windows Market Share Over Time")
+plt.show()
+
+plt.plot(df["time_index"], df["Android"])
+plt.title("Android Market Share Over Time")
+plt.show()
+

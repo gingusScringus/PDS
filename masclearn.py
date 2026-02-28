@@ -3,6 +3,8 @@ from sklearn.linear_model import LinearRegression
 from sklearn.metrics import mean_absolute_error
 from sklearn.model_selection import train_test_split
 
+import matplotlib.pyplot as plt
+
 # 1. load data + analysis data
 df = pd.read_csv("ml_score.csv")
 print(df.head())
@@ -38,4 +40,6 @@ print(f"Mean Absolute Error: {error}")
 # Mean Absolute Error: 1.4538561603594258
 # y = 0.91x + 7.61
 
-# 7. prediction
+plt.plot(df["student_id"], df["nilai_final"])
+plt.title("pendongoan")
+plt.show()
